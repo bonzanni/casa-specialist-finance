@@ -24,7 +24,7 @@
     {
       "kind": "plugin/implementation",
       "identifier": "tx-classifier",
-      "digest": "sha256:6b66c355bfd59436d0e63406757c0b96e799c89f8f98764f971ae26e299d3a44",
+      "digest": "sha256:9e4f811da02991b45e8c5d9b2407ef984f0ba5d5a3ab05cfd65ac8359e723b08",
       "source": {
         "type": "bundled",
         "path": "plugins/tx-classifier"

@@ -17,6 +17,10 @@ ROOT = Path(__file__).resolve().parents[1]
 PLUGIN = ROOT / "plugins" / "tx-classifier"
 MANIFEST = PLUGIN / ".claude-plugin" / "plugin.json"
 SKILL = PLUGIN / "skills" / "classify-transactions" / "SKILL.md"
+#: The task a whole-queue helper is started with, and what puts it in
+#: whole-queue mode.
+WHOLE_QUEUE_TASK = ("Classify the whole workable queue: load the skill "
+                    "classify-transactions and work in its whole-queue mode.")
 
 
 class TestManifest(unittest.TestCase):
@@ -29,17 +33,15 @@ class TestManifest(unittest.TestCase):
         self.assertTrue(man["version"])
         self.assertTrue(man["description"])
 
-    def test_manifest_declares_only_the_job(self):
+    def test_the_manifest_declares_nothing_for_casa(self):
         # Skill-only plugin: bank-feed presence is guaranteed by the bundle
         # itself plus the role's requires: launch gate — casa has no
-        # plugin-dependency manifest field. The ONE casa key this plugin may
-        # declare is `jobs`, which names a skill and nothing else (casa
-        # v0.321.0). Any other casa.* key means someone started adding
+        # plugin-dependency manifest field. Working through the whole queue
+        # is a helper the specialist starts from its own chat, so nothing is
+        # declared to casa. Any casa key means someone started adding
         # server-side machinery: the design forbids that.
         man = json.loads(MANIFEST.read_text(encoding="utf-8"))
-        self.assertEqual(list(man.get("casa", {})), ["jobs"])
-        self.assertEqual([job["skill"] for job in man["casa"]["jobs"]],
-                         ["classify-transactions"])
+        self.assertNotIn("casa", man)
         self.assertTrue((PLUGIN / "skills" / "classify-transactions"
                          / "SKILL.md").is_file())
 
@@ -165,91 +167,119 @@ class TestSkill(unittest.TestCase):
         # semantics: an underscore variant.
         self.assertNotIn("awaiting_operator", body)
 
-    def _job_section(self):
-        # Whitespace-normalised, so a quoted turn that wraps still matches.
+    def _helper_section(self):
+        # Whitespace-normalised, so a sentence that wraps still matches.
         _, body = self._parts()
-        m = re.search(r"## Running as a Casa background job\n(.*?)\n## ",
-                      body, re.DOTALL)
+        m = re.search(r"## Working through the whole queue as a helper\n"
+                      r"(.*?)\n## ", body, re.DOTALL)
         self.assertIsNotNone(m)
         return " ".join(m.group(1).split())
 
-    def test_job_mode_is_keyed_on_this_jobs_own_name(self):
-        # The specialist hosts other plugins' jobs, and they can run `sync`,
-        # whose trailer loads this skill. Job mode must key on THIS job's
-        # name, as the first line of casa's brief spells it (and its
-        # post-compaction header repeats it), or another job's session
-        # reports into, and completes, the wrong job.
-        job = json.loads(MANIFEST.read_text(encoding="utf-8"))["casa"]["jobs"][0]
-        section = self._job_section()
-        self.assertIn('You are running the background job "%s" (skill %s).'
-                      % (job["title"], job["skill"]), section)
-        self.assertIn("`Job id:`", section)
-        self.assertNotIn("Batch N of", section)
-        self.assertNotIn("in a job when the turn casa sent you says so",
-                         section)
+    def test_a_request_for_the_whole_queue_starts_a_helper(self):
+        # The whole queue can be hundreds of rows. In conversation the
+        # specialist hands it to a helper of its own chat with one fixed task
+        # text, which is also what tells the helper it is in whole-queue mode,
+        # and ends its turn. One helper at a time; inline 25 rows where none
+        # can be started.
+        section = self._helper_section()
+        # The condition that decides WHEN, pinned together with the launch.
+        self.assertIn("When a conversation asks you to classify everything "
+                      "that is waiting, not some named rows, do not work "
+                      "through it in your own turn: start a helper in the "
+                      "background with exactly this task: `%s` Then say in "
+                      "one line that you are on it, and end your turn."
+                      % WHOLE_QUEUE_TASK, section)
+        # The task is copied exactly, so it stands on one line of its own:
+        # a wrapped copy carries a line break into the task text.
+        _, body = self._parts()
+        self.assertIn("\n`%s`\n" % WHOLE_QUEUE_TASK, body)
+        self.assertIn("If a helper of yours is already working through the "
+                      "queue, start no second one: say it is under way.",
+                      section)
+        self.assertIn("Where you cannot start a helper, work the first 25 "
+                      "rows inline (Step 0) and say how many remain.", section)
 
-    def test_another_job_neither_reports_nor_completes(self):
-        section = self._job_section()
-        other = re.search(r"\*\*Another job is not this job\.\*\*(.*?)"
-                          r"In this job, and only there:", section)
-        self.assertIsNotNone(other)
-        self.assertIn("never call `report_job_progress` or `emit_completion`",
-                      other.group(1))
-        outside = re.search(r"Outside this job (.*)$", section)
+    def test_whole_queue_mode_is_keyed_on_the_task_sentence(self):
+        # A sync trailer, a reminder pass or a request about some rows also
+        # loads this skill. Whole-queue mode keys on the task text the
+        # launch sentence gives, nothing else, and no job header exists.
+        section = self._helper_section()
+        self.assertIn("You are in whole-queue mode when your task is that "
+                      "sentence", section)
+        outside = re.search(r"Any other time (.*?)In whole-queue mode:",
+                            section)
         self.assertIsNotNone(outside)
-        self.assertIn("or another job", outside.group(1))
-        self.assertIn("call neither `report_job_progress` nor "
-                      "`emit_completion`", outside.group(1))
+        self.assertIn("A sync trailer or a reminder pass is a pass over the "
+                      "queue: judge at most 25 rows, report the remainder's "
+                      "count and stop.", outside.group(1))
+        # A request about named rows works those rows, not the queue's
+        # newest 25, which need not include them.
+        self.assertIn("A request about some rows works over the rows you were "
+                      "asked about, at most 25 of them, and not over the "
+                      "queue", outside.group(1))
+        _, body = self._parts()
+        m = re.search(r"## Step 0 — scope the batch\n(.*?)\n## ", body,
+                      re.DOTALL)
+        step0 = " ".join(m.group(1).split())
+        self.assertIn("For a request about some rows, the batch is those "
+                      "rows: find them with `get_transaction` or "
+                      "`list_transactions` filtered by what the request names, "
+                      "never by taking the queue's newest rows in their place.",
+                      step0)
+        for gone in ("Job id", "You are running the background job",
+                     "Batch N of"):
+            self.assertNotIn(gone, body)
 
-    def test_the_job_paces_itself_in_chunks_with_a_counted_progress_line(self):
-        # casa v0.355.0 runs the job as one long session: the skill sets its
-        # own pace. A chunk of 25 rows, then a progress line whose counts the
-        # operator sees. The batch report and its `progressed` flag are gone
-        # from casa, so the skill must not ask for them.
-        section = self._job_section()
+    def test_a_helper_neither_reports_progress_nor_completes(self):
+        # Casa offers neither tool any more: a name the session cannot call
+        # is an instruction the model cannot follow.
+        text = SKILL.read_text(encoding="utf-8")
+        for gone in ("report_job_progress", "emit_completion"):
+            self.assertNotIn(gone, text)
+        self.assertNotIn("Another job is not this job", text)
+
+    def test_whole_queue_mode_works_in_chunks_of_25_without_ending(self):
+        # A helper's end is its result: the skill sets its own pace, in
+        # chunks of 25, and ends only on an empty queue, with the sweep and
+        # the batch-close report. It cannot ask the operator anything.
+        section = self._helper_section()
         chunk = re.search(r"\*\*work the queue in chunks of 25, without "
-                          r"ending your turn\.\*\*(.*?)"
+                          r"ending\.\*\*(.*?)"
                           r"\*\*when the workable queue is empty\*\*", section)
         self.assertIsNotNone(chunk)
         self.assertIn("at most 25 workable rows", chunk.group(1))
-        self.assertIn("`report_job_progress` with a one-line `summary`, "
-                      "`done`", chunk.group(1))
-        self.assertIn("`remaining`", chunk.group(1))
+        self.assertIn("No progress call exists and none is needed",
+                      chunk.group(1))
         for gone in ("progressed", "one batch per turn",
                      "end the batch with the report", "between batches"):
             self.assertNotIn(gone, section)
-        self.assertIn("read the message that arrives, then complete",
+        self.assertIn("run Step 3's `apply_rules` sweep and end with the "
+                      "batch-close report as your result", section)
+        self.assertIn("**you cannot ask the operator anything**: park freely",
                       section)
 
-    def test_step_0_stops_only_outside_the_job(self):
-        # casa v0.355.0 nudges a job whose turn ends unfinished once, then
-        # parks it. Step 0's "report its count and stop" is right for a
-        # sync trailer or a reminder pass, but in the job it would end the
-        # turn after every 25 rows and park the job with rows left. The stop
-        # must be scoped to outside the job, and the job must keep going.
+    def test_step_0_stops_only_outside_whole_queue_mode(self):
+        # Step 0's "report its count and stop" is right for a sync trailer
+        # or a reminder pass, but in whole-queue mode it would end the helper
+        # after 25 rows with the rest of the queue left. The stop must be
+        # scoped to outside that mode, and the helper must keep going.
         _, body = self._parts()
         m = re.search(r"## Step 0 — scope the batch\n(.*?)\n## ", body,
                       re.DOTALL)
         self.assertIsNotNone(m)
         step0 = " ".join(m.group(1).split())
-        stop = re.search(r"Outside the job, the remainder is \*deferred, not "
-                         r"drained\*: report its count and stop;(.*?)"
-                         r"until the workable queue is empty\.", step0)
+        stop = re.search(r"Outside whole-queue mode, the remainder is "
+                         r"\*deferred, not drained\*: report its count and "
+                         r"stop;(.*?)until the workable queue is empty\.",
+                         step0)
         self.assertIsNotNone(stop)
-        self.assertIn("In the job, the remainder is the next chunk",
+        self.assertIn("In whole-queue mode, the remainder is the next chunk",
                       stop.group(1))
-        self.assertIn("without ending your turn", stop.group(1))
+        self.assertIn("without ending", stop.group(1))
         self.assertEqual(step0.count("report its count and stop"), 1)
-        section = self._job_section()
+        section = self._helper_section()
         self.assertIn("keep going chunk after chunk until the workable queue "
                       "is empty", section)
-        self.assertIn("End your turn only when the job is finished", section)
-
-    def test_the_job_declares_no_batch_fields(self):
-        job = json.loads(MANIFEST.read_text(encoding="utf-8"))["casa"]["jobs"][0]
-        for gone in ("batches", "turnsPerBatch", "session"):
-            self.assertNotIn(gone, job)
-        self.assertNotIn("batches", job["summary"])
 
 
 if __name__ == "__main__":
