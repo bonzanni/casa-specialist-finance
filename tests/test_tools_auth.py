@@ -28,7 +28,8 @@ from _toolbase import (ARMOR_ONLY_PEM, Base, DISCOVERED_REDIRECT,  # noqa: E402
                        FAKE_KEY_PEM, FENCE, FROZEN_NOW,
                        LINKED_IBAN, OTHER_ASPSP, OTHER_IBAN, OTHER_KEY_PEM,
                        OTHER_SESSION_ID,
-                       PLUGIN_ROOT, SESSION_ID, STATE_HASH, STATE_SECRET,
+                       PLUGIN_ROOT, SESSION_ID, SESSION_RENEWAL_DATE,
+                       STATE_HASH, STATE_SECRET,
                        TEST_KEY_PEM, FakeAdmin, FakeAIS, FakeVault, acct,
                        call, declared_protected, iso_at, mcp_declared_env,
                        rate_limited, wl)
@@ -748,9 +749,9 @@ class TestCollect(Base):
         out = self.collect()
         record = tools_auth.renewal_handoff(self.raw, SESSION_ID)
         self.assertIsNotNone(record)
-        self.assertEqual(record["asked_for"], "2026-11-10")   # 2026-12-01 − 21d
+        self.assertEqual(record["asked_for"], SESSION_RENEWAL_DATE)
         self.assertTrue(record["recorded_at"].endswith("Z"))
-        self.assertIn("2026-11-10", out)
+        self.assertIn(SESSION_RENEWAL_DATE, out)
         self.assertIn("set_reminder", out)
 
     def test_the_authorization_backfill_preempts_an_in_flight_read_refresh(self):

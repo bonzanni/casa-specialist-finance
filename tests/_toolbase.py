@@ -98,8 +98,19 @@ DISCOVERED_REDIRECT = "https://casa.example/callback/plg-bank-feed--authorize"
 FROZEN_NOW = float(int(time.time()))
 
 # The provider's expiry for the session FakeAIS returns, and the date the
-# renewal handoff therefore asks for (expiry − RENEWAL_LEAD_DAYS).
-SESSION_VALID_UNTIL = "2026-12-01T00:00:00Z"
+# renewal handoff therefore asks for (expiry − RENEWAL_LEAD_DAYS, 21 days, in
+# the host's calendar as the tools count it). The expiry is counted from
+# FROZEN_NOW, the way the provider counts a consent's term from the day it is
+# granted: the tools judge a consent live or lapsed against the real clock, so
+# a fixed calendar date would turn every freshly linked bank into an expired
+# one from that date on.
+_SESSION_END = (datetime.datetime.fromtimestamp(FROZEN_NOW,
+                                                datetime.timezone.utc)
+                .replace(hour=12, minute=0, second=0)
+                + datetime.timedelta(days=179))
+SESSION_VALID_UNTIL = _SESSION_END.strftime("%Y-%m-%dT%H:%M:%SZ")
+SESSION_RENEWAL_DATE = (_SESSION_END.astimezone().date()
+                        - datetime.timedelta(days=21)).isoformat()
 
 
 class Delivered(str):
