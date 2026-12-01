@@ -33,7 +33,7 @@ that the judgement calls are a prompt someone can read and change, while the
 deterministic half stays testable.
 
 Each plugin ships one working skill (bank-feed also ships **daily-sync**, the short
-procedure of its daily job, below). `bank-feed`'s **bank-accounts** skill is the operating
+procedure of its daily sync, below). `bank-feed`'s **bank-accounts** skill is the operating
 manual for the tool surface — how to link a bank, what to do when a consent is expiring,
 how to read a balance honestly. `tx-classifier`'s **classify-transactions** skill is the
 classification workflow. Both are prose a model reads at runtime, so they are part of
@@ -42,10 +42,14 @@ the shipped behaviour rather than documentation about it.
 Neither plugin can schedule anything. A specialist has no turn to sleep in, so nothing
 in this repository polls or waits: continuation is always either the operator calling a
 tool again or casa's own nudge ladder delivering a callback. The one recurring piece of
-work, the daily bank sync, is a casa job bank-feed declares (`bank-feed:daily-sync`,
-skill **daily-sync**, `quietWhenScheduled`), started by a job trigger on the assistant
-that the operator creates; its run calls `daily_sync`, which posts nothing unless a bank
-needs the operator (`reference/tool-surface.md`).
+work, the daily bank sync, declares nothing to casa: it is a schedule addressed to
+finance that the operator creates, whose fire starts a turn in the specialist's own chat.
+Skill **daily-sync** makes that turn exactly one call to `daily_sync`, which posts nothing
+unless a bank needs the operator (`reference/tool-surface.md`). The turn ends silently on
+either normal answer and on any other error, and sends the operator one short line only
+when casa refused the notice.
+Long work, such as the classifier's whole queue, runs as a helper of Alex's chat
+session, which the specialist starts itself; neither plugin declares a casa job.
 
 ## The shape of a request
 

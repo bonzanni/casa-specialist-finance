@@ -205,15 +205,6 @@ SPECIALIST_CASA_TOOLS = sorted({
     "search_memory", "browse_memory_day", "open_memory", "ack_event",
     "get_schedule", "send_media",
 })
-#: casa contract: plugin_store — the fields a background job may declare
-# casa v0.355.0 runs a background job as one long session and removed the
-# batch fields (`batches`, `turnsPerBatch`, `session`). The check is strict: a
-# `casa.jobs` entry carrying any field outside this set is `jobs_invalid`, and
-# the plugin is refused at install or excluded once installed. A set in casa,
-# so the copy is kept sorted.
-JOB_FIELDS = sorted({
-    "name", "skill", "title", "summary", "host", "quietWhenScheduled",
-})
 # casa v0.360.0 admits one binary file in a persona pack: a JPEG avatar under
 # one exact name, at most a fixed number of bytes, starting with the JPEG magic.
 # casa reads it as raw bytes, never decodes it, and checksums the bytes as they
@@ -251,7 +242,6 @@ CASA_COPIES = {
     ("plugin_callbacks.py", "MAX_EFFECTIVE_LEN"): MAX_EFFECTIVE_LEN,
     ("specialist_install.py", "_MCP_JSON_VAR_RE"): MCP_JSON_VAR_RE.pattern,
     ("specialist_component.py", "SPECIALIST_CASA_TOOL_ALLOWLIST"): SPECIALIST_CASA_TOOLS,
-    ("plugin_store.py", "_JOB_FIELDS"): JOB_FIELDS,
     ("persona_pack.py", "AVATAR_FILE"): PERSONA_AVATAR_FILE,
     ("persona_pack.py", "MAX_AVATAR_BYTES"): PERSONA_AVATAR_MAX_BYTES,
     ("persona_pack.py", "_JPEG_MAGIC"): PERSONA_AVATAR_MAGIC,
@@ -1280,6 +1270,24 @@ class TestRole(unittest.TestCase):
         declared = set(_plugin_manifest()["casa"]["provides_tools"])
         for tool in required:
             self.assertIn(tool, declared)
+
+    def test_no_text_a_model_reads_names_a_tool_casa_no_longer_offers(self):
+        # casa runs long work as a helper of the specialist's own chat and
+        # offers none of these any more. A name the session cannot call is
+        # an instruction the model cannot follow. The model reads the role,
+        # the skills and every registered tool description.
+        texts = {p.relative_to(ROOT).as_posix(): p.read_text(encoding="utf-8")
+                 for p in [DOCTRINE_MD, ROLE_YAML] + sorted(
+                     p for tree in BUNDLED_PLUGIN_DIRS.values()
+                     for p in tree.rglob("SKILL.md"))}
+        self.assertIn("daily_sync", bank_feed_server.TOOLS)
+        for name, tool in bank_feed_server.TOOLS.items():
+            texts["tool %s" % name] = tool["description"]
+        gone = ("start_job", "emit_completion", "report_job_progress",
+                "ask_operator", "hand_off", "Job id:")
+        found = [(where, name) for where, text in sorted(texts.items())
+                 for name in gone if name in text]
+        self.assertEqual(found, [])
 
 
 class TestPluginManifest(unittest.TestCase):

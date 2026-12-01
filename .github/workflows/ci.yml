@@ -98,7 +98,7 @@ jobs:
           # The oldest casa this component supports, as
           # docs/reference/casa-compatibility.md states it. Move the two
           # together.
-          ref: v0.360.0
+          ref: v0.390.0
           path: casa-src
           persist-credentials: false
 

@@ -78,7 +78,7 @@ alone is enough:
 | `apply_rules` | Re-run the whole rulebook over stored rows. Additive and idempotent. |
 | `rename_account` | Set an account's display label. Display-only and reversible, so deliberately not protected; category and include-flag changes stay on `label_account`. |
 | `sync` | Force a refresh now, regardless of cache age. Goes through the one rate-controlled funnel. Says how many pending payments the run marked cancelled. |
-| `daily_sync` | The daily background sync, run by the quiet job `bank-feed:daily-sync`. Refreshes both resources of every included account bound to an open consent, as `sync` does, holding the lifecycle lock exclusively for its run. Then, unless a bank authorization is in progress, it hands casa ONE `operator_message` (slot `notice`) only when a bank needs the operator: its consent was reported gone (a gone status or error code) or its recorded validity passed — re-link — or its routine sync has failed without a break for 3 days. A deferral or a younger failure is retried by the next run, silently. The notice carries casa's delivery `key`, the same for the same findings, so casa posts it once (casa remembers a key 30 days). With nothing to say it returns the no-post shape (`notice: null`). |
+| `daily_sync` | The daily sync, the one call of the turn a schedule addressed to finance starts (skill `daily-sync`). Refreshes both resources of every included account bound to an open consent, as `sync` does, holding the lifecycle lock exclusively for its run. Then, unless a bank authorization is in progress, it hands casa ONE `operator_message` (slot `notice`) only when a bank needs the operator: its consent was reported gone (a gone status or error code) or its recorded validity passed — re-link — or its routine sync has failed without a break for 3 days. A deferral or a younger failure is retried by the next run, silently. The notice carries casa's delivery `key`, the same for the same findings, so casa posts it once (casa remembers a key 30 days). With nothing to say it returns the no-post shape (`notice: null`). |
 | `export_history` | Write the whole local ledger into Casa's file handoff folder (kept 7 days), where another plugin can take it; the reply names the ledger instance id, and no file is written when that id cannot be recorded. Every row ends with `tags` (sorted, comma-joined in CSV, a list in JSONL) `tag_revision`, which changes whenever the row's tags do, and `note_revision`, which changes whenever the row's notes do — see `architecture/annotations-and-rules.md`. Then the four exchange-rate fields below, empty (CSV) or null (JSONL) on a row without them. |
 | `backup` | Take a consistent copy of the whole ledger. `reason` is `weekly` or `manual`; retention keeps the 8 most recent of each. |
 | `list_backups` | The ledger instance id (a workflow's `expected_ledger`), every backup with its time, size, reason and state; the registered workflow strings; the restore events; and the restore generation. Settles any pending backup or restore first, which can append to the index — why this sits under Writing rather than Reading. |
@@ -212,24 +212,13 @@ mail and download attachments, and casa denies it the tools that send, change or
 or set up the sign-in. An assignment without a profile gives finance every Gmail tool, as
 it would any agent.
 
-Releases 0.24.0 and 0.24.1 denied those Gmail tools in the role itself, as a stopgap.
-A finance engagement records the Gmail access it was opened with. One recorded before
-the read profile applied resumes unprofiled whenever Gmail is not assigned to finance at
-that moment, for example after a later unassignment, and under 0.25.0 nothing else denies
-it the writers. **Unless Gmail has never been assigned to finance, do these steps in this order
-before installing 0.25.0 or later, and stay on 0.24.1 until they are done:**
-
-1. Update casa to 0.340.2 or later, and the Gmail plugin to 0.11.0 or later.
-2. Assign Gmail to finance with the profile read: unassign it first if it is assigned now,
-   because casa sets a profile only on a new assignment. Check that the assignment shows
-   the read profile for finance.
-3. Let every open finance engagement finish, or cancel it, so that none recorded before
-   step 2 remains. An engagement opened after step 2 records the read profile and keeps it.
-
-Casa 0.338.0 introduced profiles, but a session that started while Gmail was withheld
-from it recorded no profile, so a later resume could get every Gmail tool. 0.340.2 records
-one in that case too, so it is the floor here. Before 0.338.0 there are no profiles, so
-0.25.0 there gives an assigned finance every Gmail tool.
+The read profile needs the Gmail plugin 0.11.0 or later. Casa sets a profile only on a
+new assignment, so an assignment made without one is changed by unassigning Gmail from
+finance and assigning it again with the profile read; check that the assignment shows the
+read profile for finance. Long work runs as a helper of finance's own chat session, and a
+helper's Gmail access is the access finance's own session has at that moment, so the same
+profile decides it. (Releases 0.24.0 and 0.24.1 denied the Gmail writers in the role
+itself, as a stopgap; the profile replaced that.)
 
 ## Output discipline, on every read
 
