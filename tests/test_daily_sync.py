@@ -247,18 +247,35 @@ class TestABankThatNeedsTheOperatorIsNamedOnce(Base):
         self.assertFalse(hasattr(out, "result"))
         self.assertIn("no_call_in_flight", out)
 
+    def test_a_refused_notice_says_so_through_the_dispatcher(self):
+        # The daily-sync skill sends the operator a line on exactly this
+        # error, keyed on two facts the dispatched error must carry: a bank
+        # needs the operator, and Casa did not accept the notice.
+        self.session()
+        self.account()
+        self.refuse(code="EXPIRED_SESSION")
+        self.refuse_code = "no_call_in_flight"
+        resp = bank_feed_server.handle({
+            "jsonrpc": "2.0", "id": 1, "method": "tools/call",
+            "params": {"name": "daily_sync", "arguments": {}}})
+        self.assertIs(resp["result"].get("isError"), True)
+        text = resp["result"]["content"][0]["text"]
+        self.assertIn("1 bank(s) need the operator", text)
+        self.assertIn("casa did not accept the notice", text)
 
-class TestTheJobIsDeclared(unittest.TestCase):
-    def test_the_job_is_quiet_hosted_on_the_specialist_and_has_its_skill(self):
+
+class TestNoJobIsDeclared(unittest.TestCase):
+    def test_no_job_is_declared_and_the_skill_needs_no_job_tool(self):
+        # The daily sync is what the finance specialist does in the turn a
+        # schedule addressed to it starts: no casa job, no job-only tool.
         root = pathlib.Path(__file__).resolve().parents[1] / "plugins/bank-feed"
         manifest = json.loads((root / ".claude-plugin/plugin.json").read_text())
-        jobs = manifest["casa"]["jobs"]
-        self.assertEqual(len(jobs), 1)
-        job = jobs[0]
-        self.assertEqual(job["name"], "daily-sync")
-        self.assertIs(job["quietWhenScheduled"], True)
-        self.assertEqual(job["host"], "specialist")
-        self.assertTrue((root / "skills" / job["skill"] / "SKILL.md").is_file())
+        self.assertNotIn("jobs", manifest.get("casa", {}))
+        skill = root / "skills" / "daily-sync" / "SKILL.md"
+        self.assertTrue(skill.is_file())
+        text = skill.read_text(encoding="utf-8")
+        for gone in ("Job id", "emit_completion"):
+            self.assertNotIn(gone, text)
         contract = manifest["casa"]["resultContract"]["tools"]["daily_sync"]
         self.assertEqual(contract["delivers"],
                          {tools_refresh.NOTICE_SLOT: "operator_message"})
@@ -266,6 +283,32 @@ class TestTheJobIsDeclared(unittest.TestCase):
         # Unattended, so it holds every other call out for its run (a renewal
         # completing under it would otherwise race its old-consent fetch).
         self.assertIn("daily_sync", bank_feed_server.EXCLUSIVE_TOOLS)
+
+    def test_the_skill_calls_once_and_ends_by_the_answer(self):
+        # One call, unattended. The turn's own reply is not shown, so the two
+        # normal answers end silently, and the one answer that says the notice
+        # was refused is the only chance to tell the operator.
+        skill = (pathlib.Path(__file__).resolve().parents[1]
+                 / "plugins/bank-feed/skills/daily-sync/SKILL.md")
+        text = " ".join(skill.read_text(encoding="utf-8").split())
+        self.assertIn("1. Call `daily_sync` once, with no arguments.", text)
+        self.assertIn("nothing needs the operator (`notice` is null): end the "
+                      "turn without writing anything;", text)
+        self.assertIn("a notice was handed to Casa: end the turn without "
+                      "writing anything", text)
+        self.assertIn("an error saying a bank needs the operator but Casa did "
+                      "not accept the notice: send the operator one short line "
+                      "saying a bank needs their attention and its notice "
+                      "could not be delivered. Send it as a message: what you "
+                      "reply in this turn is not shown to them.", text)
+        self.assertIn("any other error, for example \"Refused, nothing was "
+                      "done: another bank-feed call is running\": do not call "
+                      "it again, even if the error says to try again; end the "
+                      "turn without writing anything. Tomorrow's run is the "
+                      "retry.", text)
+        self.assertIn("The turn calls `daily_sync` exactly once", text)
+        self.assertIn("sends one short line only when Casa refused the "
+                      "notice.", text)
 
 
 if __name__ == "__main__":

@@ -135,13 +135,13 @@ machine the classifier owns. Rules cannot mint them.
 ## The classifier split
 
 `tx-classifier` is a skill, and nothing else: no server, no storage, no MCP
-configuration. Its manifest declares one casa key, `casa.jobs`, naming that skill as
-the background job "Classify transactions": the assistant can start it, and the job
-is then one long session in the specialist's own topic, working the queue in chunks of
-25 rows with a progress line after each, until the workable queue is empty and the
-skill completes it. The declaration carries only the fields casa v0.355.0 accepts
-(`JOB_FIELDS` in [the compatibility contract](../reference/casa-compatibility.md)).
-It is bundled as a dependency of the same component, so `bank-feed` is always present
+configuration, and its manifest declares nothing to casa. Asked in conversation to
+classify everything that is waiting, the specialist starts a helper of Alex's chat
+session in the background, with one fixed task that puts the skill in its whole-queue
+mode, and ends its turn. The helper works the queue in chunks of 25 rows until the
+workable queue is empty, runs the batch-close sweep, and ends with the batch-close
+report as its result, which reaches the specialist. Any other pass judges at most 25
+rows and reports the rest. It is bundled as a dependency of the same component, so `bank-feed` is always present
 by construction, and the role's launch gate refuses to start the specialist without
 it.
 

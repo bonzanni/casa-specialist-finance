@@ -49,8 +49,8 @@ SANDBOX_BANNER = ("[SANDBOX] Disposable test world — sandbox application, "
 #: reply false or left a note the erasure had promised gone. Holding every
 #: other call out for its short run removes the class rather than one case.
 #:
-#: `daily_sync` is exclusive too (issue #110). It runs unattended, so it is
-#: the call most likely to overlap a renewal the operator is completing; a
+#: `daily_sync` is exclusive too (issue #110). It runs unattended, in the turn
+#: a schedule starts, so it is the call most likely to overlap a renewal the operator is completing; a
 #: refresh of the OLD consent finishing after the renewal switched the
 #: account's binding would mark the renewed history partial. Holding the
 #: other calls out for its short run removes that interleaving.

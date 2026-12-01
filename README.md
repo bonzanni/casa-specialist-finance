@@ -26,7 +26,8 @@ Everything is installed and versioned as one bundle with pinned content digests.
 
 | | |
 |---|---|
-| **casa** | v0.360.0 or later. The specialist talks to you from a Telegram chat of its own, with its own name, description and picture, which casa v0.360.0 introduced; an older casa refuses this version, so upgrade casa first. Both plugins' background jobs use the declaration casa v0.355.0 introduced, where a job is one long session; an older casa refuses them, and casa v0.355.0 refuses finance 0.27.x, so upgrade finance right after casa. A job running under the old version does not carry over: start it again after the upgrade. The role also grants casa's memory tools (`search_memory`, `browse_memory_day`, `open_memory`), held from v0.347.0. From 0.30.0, when a job Alex started for someone else ends, he finishes what he can, including asking a colleague, before they are told; that turn comes from casa v0.366.0, so under an older casa this release installs and the job's result reaches the requester as before. Nothing else declares the version, and no casa source ships here — `docs/reference/casa-compatibility.md` gives the floor and why. |
+| **casa** | v0.390.0 or later. From 0.32.0 the daily bank sync is a schedule addressed to finance, which casa v0.390.0 introduced, and Alex works through a long classification queue in the background from his own chat, as he does any long piece of work, and tells you the outcome when it is done. Upgrade casa first, then finance. The specialist talks to you from a Telegram chat of its own, with its own name, description and picture (casa v0.360.0). The role also grants casa's memory tools (`search_memory`, `browse_memory_day`, `open_memory`), held from v0.347.0. Nothing else declares the version, and no casa source ships here — `docs/reference/casa-compatibility.md` gives the floor and why. |
+| **The quarterly accounting plugin** | Only if you use it beside finance: 0.15.0 or later. From that version its check runs in Alex's own chat, which is how this release's rules hand accounting work over. |
 | **Python** | 3.11. The plugin runtime uses no third-party packages at all. |
 | **An Enable Banking account** | The setup tool registers the *application* for you. Signing in to the provider's control panel to authorize that is the step it cannot do. |
 | **1Password** | A service account and a vault, both configured in casa (its `onepassword_service_account_token` and `onepassword_default_vault` app options); without them casa withholds `bank-feed`. The plugin forges and stores its own credentials in that vault; the vault is the one thing you choose. |
@@ -65,11 +66,32 @@ to your Enable Banking application, and then you authorize it at your bank. Each
 link arrives from casa itself, in your chat with the assistant, never in a task
 topic.
 
-Then ask casa's configurator for the daily sync, a job trigger on the assistant:
-`name: bank-sync, type: cron, schedule: "0 7 * * *", channel: telegram, job: "bank-feed:daily-sync"`.
-Every linked bank with an included account then syncs once a day without a finance conversation. The run is
-silent; you hear from it only when a bank needs you (its consent ended or expired, or it
-has failed to sync for three days), once, in your chat.
+Then make sure Alex has his own chat with you, set up and opened: the assistant offers it
+when the specialist is installed, and you can ask for it later ("give Alex his own chat").
+Create the bot she offers, then open Alex's chat and say hi. The daily sync needs that
+chat: casa's configurator refuses a schedule for a specialist without one, and a schedule
+that fires before you have opened the chat does not run.
+
+Then ask casa's assistant for the daily sync ("have Alex run the bank sync every morning at
+7"). Casa's configurator writes it as a schedule addressed to finance:
+`name: bank-sync, type: cron, schedule: "0 7 * * *", channel: telegram, to: finance, prompt: "Run the daily bank sync."`.
+Every linked bank with an included account then syncs once a day without a finance
+conversation. The run is silent; you hear from it only when a bank needs you (its consent
+ended or expired, or it has failed to sync for three days), once, in Alex's chat.
+
+**Upgrading from 0.31.x.** Your daily sync is the `bank-sync` entry on the assistant's
+schedule that carries `job: "bank-feed:daily-sync"`. It keeps working while casa is
+upgraded and stops working once finance is, because finance 0.32.0 removes what it
+starts. Do it in this order, so the sync keeps running:
+
+1. Upgrade casa to v0.390.0. Finance stays on 0.31.2, and the old entry still syncs.
+2. Set up Alex's own chat and open it (above), still on finance 0.31.2.
+3. Upgrade finance (and the quarterly accounting plugin, if you use it) and, before the
+   next 07:00, ask casa's assistant to replace the `bank-sync` entry, under the same name,
+   with the schedule addressed to finance above.
+
+A fire of the old entry between the finance upgrade and that replacement does not start a
+sync; the next fire after the replacement does.
 
 `docs/reference/setup-flow.md` walks the whole thing; `docs/reference/configuration.md`
 is where the vault comes from and every environment variable;
@@ -95,8 +117,8 @@ instead of real accounts.
   available minutes after authentication.** What it could not reach then, it may not be
   able to reach later without re-authorizing.
 - **No scheduling of its own.** Neither plugin runs itself on a timer. The daily bank
-  sync is a casa job, `bank-feed:daily-sync`, that a job trigger on the assistant starts
-  (see Installing); any other recurring work is a casa reminder you create.
+  sync is a schedule addressed to finance that you ask casa for (see Installing); any
+  other recurring work is a casa reminder you create.
 - **Money is never converted.** Totals are per currency.
 
 ## Documentation

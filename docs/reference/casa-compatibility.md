@@ -19,7 +19,7 @@ real casa through `$CASA_ROOT` at runtime; the suite has no such root.
 ## Version range
 
 The values below were taken from **casa v0.148.0**, **casa v0.155.0**,
-**casa v0.318.0**, **casa v0.347.0**, **casa v0.349.0**, **casa v0.355.0**,
+**casa v0.318.0**, **casa v0.347.0**, **casa v0.349.0**,
 **casa v0.356.0** and **casa v0.360.0** — the version
 each row names is the version its value was read from.
 
@@ -35,7 +35,29 @@ compared against the real symbol. Without a checkout, the suite checks only that
 the copies and this table agree with each other — which catches drift between
 them, and nothing about casa.
 
-The component **requires casa >= v0.360.0**. From 0.29.0 the specialist talks to you
+The component **requires casa >= v0.390.0**. From 0.32.0 neither bundled plugin
+declares a `casa.jobs` entry, and no text the model reads names a job tool. The daily
+bank sync is a schedule addressed to finance (`to: finance`): its fire starts a turn in
+the specialist's own chat, and that turn is one call to `daily_sync`. casa v0.390.0 is
+the first casa that takes such a schedule; its configurator refuses one for a specialist
+that has no chat with the operator, and a fire for a chat the operator has not opened
+yet does not run. Long work, such as the classifier's whole queue or a check of the
+quarterly accounting plugin, runs as a helper of the specialist's own chat session,
+which the specialist starts itself; when the helper finishes, the specialist is told,
+and what the asker hears is what it sends. The accounting check needs the quarterly
+accounting plugin 0.15.0 or newer. The floor is v0.390.0 because the schedules of this
+release, the daily sync and the accounting plugin's weekly check, are addressed to
+finance, and an older casa takes no such schedule. Under a casa from v0.360.0 up to, not
+including, v0.390.0 nothing refuses this release, because it declares nothing new: there
+the daily sync has nothing to start it. Below v0.360.0 casa refuses the component (the
+persona's avatar and `own_chat`, below). The order keeps the daily sync running: casa to v0.390.0 first, under which the
+old `bank-sync` job trigger still works with finance 0.31.2; then the specialist's own
+chat set up and opened, still on 0.31.2; then finance (and the accounting plugin) and,
+before the next fire, the `bank-sync` entry replaced under the same name by the one
+addressed to finance. A fire between the finance upgrade and that replacement does not
+start a sync (`README.md` gives the steps).
+
+From 0.29.0 the specialist talks to you
 from a Telegram chat of its own: the role declares `own_chat`, the short description
 and description casa gives that chat's bot, and the persona carries an avatar,
 `persona/pack/avatar.jpg`, which casa admits from v0.360.0 (`PERSONA_AVATAR_FILE` and
@@ -69,17 +91,6 @@ the duration of the call, and the deposit carries it as `tool_use_id`, so casa c
 tell two open calls apart. A call with no id deposits exactly as before, and a casa
 that does not read the member ignores it, so the install floor stays v0.360.0.
 
-From 0.28.0 both plugins' background
-jobs declare only the fields casa v0.355.0 accepts in a `casa.jobs` entry (`JOB_FIELDS`
-in the table below). casa v0.355.0 runs a background job as one long session and
-refuses a job declaration that still carries `batches`, `turnsPerBatch` or `session`
-with `jobs_invalid`: it will not install such a plugin, and excludes one already
-installed, so finance 0.27.x does not load under it. An older casa required `batches`
-and refuses the new declarations. So
-casa and finance move together: casa to v0.355.0, then finance to 0.28.0 right after.
-A job running under the old version does not carry over; start it again after the
-upgrade.
-
 From 0.27.0 the role grants casa's three
 memory reads, `mcp__casa-framework__search_memory`,
 `mcp__casa-framework__browse_memory_day` and `mcp__casa-framework__open_memory`, in
@@ -98,20 +109,21 @@ Everything else this component declares reached casa before that floor, so any c
 that accepts the role reads it: the erasers (`casa.eraseTool`, `casa.eraseDataOnlyTool`),
 and the sign-in drop-off (`casa.dropOffs`, which gives the assistant `vault_drop_off`).
 
-Job mode applies only to a session whose brief names the classifier's job, "Classify
-transactions": another job hosted by the same specialist, for example one whose `sync`
-brings the skill in, classifies inline and never reports into that job or completes it.
+Whole-queue mode applies only to a helper whose task is the classifier's one fixed
+task sentence: a sync trailer, a reminder pass or a request about some rows brings the
+skill in too, and there it judges at most 25 rows and reports the rest.
 
 The role denies no Gmail tool: finance holds Gmail read-only through casa's read profile
-on the assignment. An install where Gmail is assigned to finance migrates first, in the
-order [the tool surface](tool-surface.md#what-else-the-role-grants) gives. Finance works
+on the assignment, and a helper has the access finance's own session has at that
+moment ([the tool surface](tool-surface.md#what-else-the-role-grants)). Finance works
 without Gmail.
 
 **Nothing declares that requirement as a version.** There is no version field in
 the plugin manifest and no handshake: this page, `README.md` and the plugins' READMEs
 are the only places it is written down. Under a casa older than v0.360.0 the refusal
-names `own_chat`, the avatar, a job field or the memory grants, not a version. Stated plainly rather
-than left to be discovered.
+names `own_chat`, the avatar or the memory grants, not a version; between v0.360.0 and
+v0.390.0 nothing refuses this release, and what is missing is the schedule addressed to
+finance described above. Stated plainly rather than left to be discovered.
 
 ## The copied values
 
@@ -128,7 +140,6 @@ than left to be discovered.
 | `MAX_ENV_DECLARATIONS` | `plugin_store._MAX_ENV_DECLARATIONS` | v0.155.0 | How many environment names one plugin may declare. Exceeding it is a refused install. |
 | `CASA_OWNED_ENV_OPTIONS` | `plugin_store.CASA_OWNED_ENV_OPTIONS` | v0.349.0 | Environment variables a plugin may REFERENCE but never supply and never declare, mapped to the app option casa exports each from. The mapping is also the remediation: the fix for a missing one is its option, never a plugin env file. v0.349.0 removed `CONTEXT7_API_KEY` with the option it came from. |
 | `SPECIALIST_CASA_TOOLS` | `specialist_component.SPECIALIST_CASA_TOOL_ALLOWLIST` | v0.356.0 | The casa-framework tools a specialist role may grant. A role naming any other one, or the bare `mcp__casa-framework` server, is refused when casa inspects the component, before consent; v0.347.0 replaced `recall_memory` with `search_memory`, `browse_memory_day` and `open_memory`, so the role's memory grants hold only from that version. v0.356.0 removed `react`, which this role never granted. |
-| `JOB_FIELDS` | `plugin_store._JOB_FIELDS` | v0.355.0 | The only fields a `casa.jobs` entry may carry. A plugin whose job declares any other field, including the `batches`, `turnsPerBatch` and `session` fields that v0.355.0 removed, is refused at install, or excluded when already installed, with `jobs_invalid`. |
 | `PERSONA_AVATAR_FILE` | `persona_pack.AVATAR_FILE` | v0.360.0 | The one binary file a persona pack may carry: the avatar, under exactly this name. Any other file outside the pack's fixed set refuses the pack, and a component whose persona is refused does not install. |
 | `PERSONA_AVATAR_MAX_BYTES` | `persona_pack.MAX_AVATAR_BYTES` | v0.360.0 | The largest avatar casa admits, in bytes. A larger one refuses the pack. |
 | `PERSONA_AVATAR_MAGIC` | `persona_pack._JPEG_MAGIC` | v0.360.0 | The bytes the avatar must start with: a JPEG. casa checksums the avatar's raw bytes, never decoded as text, so the persona manifest's row for it is the SHA-256 of the file as it is. |
