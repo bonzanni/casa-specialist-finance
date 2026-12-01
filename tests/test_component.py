@@ -590,8 +590,8 @@ class TestManifestDependency(unittest.TestCase):
             self.assertRegex(dep["digest"], r"^sha256:[0-9a-f]{64}$")
 
     def test_every_declared_job_carries_only_fields_casa_accepts(self):
-        # One stray field refuses the whole plugin, not just the job. Both
-        # bundled plugins declare a job.
+        # One stray field refuses the whole plugin, not just the job. The
+        # classifier declares a job; the daily bank sync no longer does.
         declared = 0
         for name, tree in sorted(BUNDLED_PLUGIN_DIRS.items()):
             man = json.loads((tree / ".claude-plugin/plugin.json")
@@ -600,7 +600,7 @@ class TestManifestDependency(unittest.TestCase):
                 declared += 1
                 self.assertEqual(sorted(set(job) - set(JOB_FIELDS)), [],
                                  "%s job %s" % (name, job.get("name")))
-        self.assertEqual(declared, 2)
+        self.assertEqual(declared, 1)
 
     def test_the_pinned_digest_is_the_digest_of_the_tree_it_points_at(self):
         # `specialist_install.py:497` computes `"sha256:" + content_checksum(

@@ -24,12 +24,14 @@ rather than guess a world. Neither is reachable unless those two are wired
 through `op://`, which nothing here asks for — the CP token is pasted and
 the mode is a plain word.
 
-**Requires casa v0.355.0 or later**, the floor of the finance specialist this
-plugin ships in (`docs/reference/casa-compatibility.md`). The daily job
-(`daily-sync`, issue #110) uses the job declaration casa v0.355.0 introduced, with
-no batch fields, which an older casa refuses; the job is one turn that calls
-`daily_sync` and completes. It declares `quietWhenScheduled`, and its notice
-relies on casa's delivery `key`. It also relies on the `casa.setupProvides`
+**Requires casa v0.390.0 or later**, the floor of the finance specialist this
+plugin ships in (`docs/reference/casa-compatibility.md`). The daily sync
+(skill `daily-sync`, issue #110) declares nothing to casa: a schedule addressed to
+the finance specialist starts a turn in its own chat, and that turn calls `daily_sync`
+exactly once. It ends silently when nothing needs the operator, when the notice was
+handed to casa, and on any other error; it sends the operator one short line only when
+casa refused the notice. Addressing a schedule to a specialist is what casa
+v0.390.0 introduced. Its notice relies on casa's delivery `key`. It also relies on the `casa.setupProvides`
 declaration and on defaulted references being shippable in a bundled plugin
 tree (casa v0.155.0, issue #4). It also relies on casa delivering the link
 `link_bank` produces (casa v0.318.0, ha-casa-app#1015): an older casa refuses

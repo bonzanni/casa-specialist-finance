@@ -15,7 +15,7 @@
     {
       "kind": "plugin/implementation",
       "identifier": "bank-feed",
-      "digest": "sha256:cbef9c28aa54cae34f5d23afc3460aa249d5190ebb8395cc529dea6cf0ee11f6",
+      "digest": "sha256:e52e980d4a1b9a293742637164867e848ce75a06738c70a1231af5bd032eb1e9",
       "source": {
         "type": "bundled",
         "path": "plugins/bank-feed"

@@ -1233,7 +1233,7 @@ def export_history(args: dict) -> str:
 
 
 # --------------------------------------------------------------------------
-# the daily background sync (issue #110)
+# the daily sync, run in the turn a schedule starts (issue #110)
 # --------------------------------------------------------------------------
 
 #: The slot `daily_sync` deposits its notice in, delivered by casa as an
@@ -1333,11 +1333,10 @@ def relink_count(c) -> int:
 
 
 @register("daily_sync",
-          "The daily background sync, for the scheduled job 'Bank sync' "
-          "(bank-feed:daily-sync): refreshes every linked bank and, only when "
-          "a bank needs the operator (re-link, or failing for days), hands "
-          "casa one short notice to post. Takes no arguments. Outside that "
-          "job use sync.",
+          "The daily sync, for the turn a schedule starts: refreshes every "
+          "linked bank and, only when a bank needs the operator (re-link, or "
+          "failing for days), hands Casa one short notice to post. Takes no "
+          "arguments. At any other time use sync.",
           {"type": "object", "properties": {}},
           capability=True)
 def daily_sync(args: dict):
