@@ -1,7 +1,7 @@
 {
   "api_version": "casa.specialist-component/v1",
   "component_id": "casa/finance",
-  "version": "0.32.0",
+  "version": "0.32.1",
   "default_persona": {
     "ref": "casa/alex@0.1.0",
     "checksum": "sha256:5a2ea3451564e4cf67afcf59b6730b2c579e2690f3fee54eb2cee21f00632eb4"
@@ -24,7 +24,7 @@
     {
       "kind": "plugin/implementation",
       "identifier": "tx-classifier",
-      "digest": "sha256:9e4f811da02991b45e8c5d9b2407ef984f0ba5d5a3ab05cfd65ac8359e723b08",
+      "digest": "sha256:cc4f937116abf2780b1bb7ade9209b340024fbe092b9c8e0563d0ff608f3b533",
       "source": {
         "type": "bundled",
         "path": "plugins/tx-classifier"
