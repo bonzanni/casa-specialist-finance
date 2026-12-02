@@ -199,6 +199,24 @@ class TestSkill(unittest.TestCase):
         self.assertIn("Where you cannot start a helper, work the first 25 "
                       "rows inline (Step 0) and say how many remain.", section)
 
+    def test_the_classifier_skill_says_how_the_whole_queue_report_reaches_the_person(self):
+        # What the specialist writes in a turn about one of its helpers is not
+        # shown to the person. When the helper ends, the batch-close report
+        # reaches whoever asked only by a message the specialist sends. The
+        # instruction belongs with the launch, before the helper's own mode.
+        section = self._helper_section()
+        key = "send them the batch-close report with send_message"
+        self.assertIn(key, section)
+        launch = section.index("`%s`" % WHOLE_QUEUE_TASK)
+        mode = section.index("You are in whole-queue mode")
+        self.assertLess(launch, section.index(key))
+        self.assertLess(section.index(key), mode)
+        self.assertIn("When that helper ends, you are told and the person is "
+                      "not, and nothing you write in that turn is shown to "
+                      "them.", section)
+        self.assertIn("If a colleague asked, the report goes to the colleague "
+                      "by message.", section)
+
     def test_whole_queue_mode_is_keyed_on_the_task_sentence(self):
         # A sync trailer, a reminder pass or a request about some rows also
         # loads this skill. Whole-queue mode keys on the task text the
