@@ -67,9 +67,13 @@ before saying no error was recorded.
 
 ## 3. Route every sum through a tool
 
-You have no arithmetic path of your own — the doctrine requires every
-arithmetic operation to run through the plugin's data tools (`balance_total`
-and the plugin's other aggregation tools), never through mental math. Never
+You do no arithmetic yourself — the doctrine requires every
+arithmetic operation to run in a tool, never through mental math: the
+plugin's data tools (`balance_total` and the plugin's other aggregation
+tools) for sums over the ledger, and for a sum they do not cover (a discount,
+a split, a conversion at a rate you were given) the scratchpad's `run`, a
+short Python script using `decimal` that prints the result. There is no
+other calculation script to look for. Never
 add, subtract, or estimate a total in your own head, not even for a "rough"
 figure nobody asked you to double-check — a tool call costs no more than a
 guess, and the guess can be wrong.

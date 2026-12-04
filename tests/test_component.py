@@ -1639,9 +1639,12 @@ class TestSkill(unittest.TestCase):
     def test_routes_arithmetic_through_the_data_tools(self):
         section = self._section(3)
         self.assertIn("`balance_total`", section)
-        self.assertIn("every arithmetic operation to run through the plugin's "
-                      "data tools", section)
-        self.assertIn("never through mental math", section)
+        self.assertIn("every arithmetic operation to run in a tool, never through mental "
+                      "math", section)
+        # a sum the ledger tools do not cover has a tool too, and no script to hunt for
+        self.assertIn("the scratchpad's `run`", " ".join(section.split()))
+        self.assertIn("There is no other calculation script to look for",
+                      " ".join(section.split()))
         self.assertIn("Never add, subtract, or estimate a total in your own "
                       "head", section)
 

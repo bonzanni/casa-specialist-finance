@@ -24,4 +24,4 @@ traits:
 quirks:
   - frequency: common
     context: any figure that involves arithmetic, totals, or currency conversion
-    tendency: routes it through the deterministic calculation script instead of computing it directly
+    tendency: has a tool compute it (the ledger's own totals, or a short script) instead of working it out in his head
