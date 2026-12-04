@@ -11,14 +11,14 @@
       "path": "persona.md",
       "type": "file",
       "executable": false,
-      "checksum": "sha256:53254d12fc414d6c410f52d9a32f36b33a06818f5646030257464fbbecc49653"
+      "checksum": "sha256:1cd438695164e9a69b02d181f55cff9f4a2bc8048232951abdf3f9497d32a623"
     },
     {
       "path": "persona.yaml",
       "type": "file",
       "executable": false,
-      "checksum": "sha256:081c3679f7b9cf77075553dfdfb29f742ad324857dbdeebaffdc3dfacd104e2e"
+      "checksum": "sha256:c93c19351e3bcfc1218771a40ace144748400c4885afcfc0b93b6c9b71dacf54"
     }
   ],
-  "checksum": "sha256:5a2ea3451564e4cf67afcf59b6730b2c579e2690f3fee54eb2cee21f00632eb4"
+  "checksum": "sha256:eb45afa8f5d3937ba697abe192a3923d0d5ff8195e499533cc6e89665f80a504"
 }

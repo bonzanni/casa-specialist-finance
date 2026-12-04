@@ -1,21 +1,21 @@
 {
   "api_version": "casa.specialist-component/v1",
   "component_id": "casa/finance",
-  "version": "0.32.1",
+  "version": "0.32.2",
   "default_persona": {
     "ref": "casa/alex@0.1.0",
-    "checksum": "sha256:5a2ea3451564e4cf67afcf59b6730b2c579e2690f3fee54eb2cee21f00632eb4"
+    "checksum": "sha256:eb45afa8f5d3937ba697abe192a3923d0d5ff8195e499533cc6e89665f80a504"
   },
   "dependencies": [
     {
       "kind": "persona",
       "identifier": "casa/alex@0.1.0",
-      "digest": "sha256:5a2ea3451564e4cf67afcf59b6730b2c579e2690f3fee54eb2cee21f00632eb4"
+      "digest": "sha256:eb45afa8f5d3937ba697abe192a3923d0d5ff8195e499533cc6e89665f80a504"
     },
     {
       "kind": "plugin/implementation",
       "identifier": "bank-feed",
-      "digest": "sha256:e52e980d4a1b9a293742637164867e848ce75a06738c70a1231af5bd032eb1e9",
+      "digest": "sha256:b2081de97c63656e5445e5dad59d136a7770e0364e3e0daf8817e93a7dc2673c",
       "source": {
         "type": "bundled",
         "path": "plugins/bank-feed"
@@ -31,5 +31,5 @@
       }
     }
   ],
-  "checksum": "sha256:84e93f7fa0ed54cdf725e3cec8019e0652d70df48e8ea11259f618fb718c7d9f"
+  "checksum": "sha256:3dd0edea0c3a2bcab8e11807f76e7bc029b676a75e55778bb1818739eef956ba"
 }
