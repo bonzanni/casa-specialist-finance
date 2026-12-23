@@ -12,6 +12,13 @@ Every invariant is defined in exactly one file and referenced by id elsewhere.
 | `INV-BACKUP-002` | the restore generation is derived from the index and never from the ledger. | [`architecture/backups-and-restore.md`](../architecture/backups-and-restore.md) |
 | `INV-BACKUP-003` | sessions, attempts, meta, tag_revisions and note_revisions are never taken from a backup. | [`architecture/backups-and-restore.md`](../architecture/backups-and-restore.md) |
 | `INV-BACKUP-004` | no string rendered from a refresh outcome names a destructive tool. | [`architecture/backups-and-restore.md`](../architecture/backups-and-restore.md) |
+| `INV-CARD-001` | describe_call opens the ledger so that it cannot be written and the backup index for reading only, and creates no ledger, migrates, mints and settles nothing. | [`architecture/approval-card-lines.md`](../architecture/approval-card-lines.md) |
+| `INV-CARD-002` | an account's label is shown only beside a fact the agent cannot change, and never alone. | [`architecture/approval-card-lines.md`](../architecture/approval-card-lines.md) |
+| `INV-CARD-003` | an account identifier is shown only in the shape its writer masks it to. | [`architecture/approval-card-lines.md`](../architecture/approval-card-lines.md) |
+| `INV-CARD-004` | every line answered is within casa's limits as answered, so casa drops none. | [`architecture/approval-card-lines.md`](../architecture/approval-card-lines.md) |
+| `INV-CARD-005` | every protected tool of the manifest is either described or listed as naming nothing. | [`architecture/approval-card-lines.md`](../architecture/approval-card-lines.md) |
+| `INV-CARD-006` | of all the records of one kind in the store, two that get the same line both end with the note that another record reads like it. | [`architecture/approval-card-lines.md`](../architecture/approval-card-lines.md) |
+| `INV-CARD-007` | a label is never what tells two records apart. | [`architecture/approval-card-lines.md`](../architecture/approval-card-lines.md) |
 | `INV-PUB-001` | a fact belongs in this repository only if it is verifiable from the public commit alone. | [`doctrine/publishing.md`](../doctrine/publishing.md) |
 | `INV-PUB-002` | doctrine states the mechanism, never the incident. | [`doctrine/publishing.md`](../doctrine/publishing.md) |
 | `INV-PUB-003` | when a claim cannot be checked from the commit, stop and ask — do not guess, and do not paraphrase around it. | [`doctrine/publishing.md`](../doctrine/publishing.md) |

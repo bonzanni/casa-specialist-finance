@@ -81,6 +81,7 @@ import tools_annotate  # noqa: E402,F401
 import tools_aggregate  # noqa: E402,F401
 import tools_auth  # noqa: E402
 import tools_backup  # noqa: E402,F401
+import tools_describe  # noqa: E402,F401
 import tools_destructive  # noqa: E402,F401
 import tools_read  # noqa: E402
 import tools_rules  # noqa: E402,F401

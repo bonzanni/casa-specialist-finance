@@ -37,6 +37,20 @@ tree (casa v0.155.0, issue #4). It also relies on casa delivering the link
 `link_bank` produces (casa v0.318.0, ha-casa-app#1015): an older casa refuses
 the manifest's `delivers` declaration at install.
 
+Under **casa v0.399.0 or later** the approval card of a protected call says what
+the call acts on: the manifest names `describe_call` as `casa.describeTool`, and
+casa asks it while it writes the card. A card for `forget_local_account` then
+reads "Account: Savings, Rabobank, NL01 … 6789" above the summary's id;
+`unlink_bank` names the bank and the accounts on that consent, `restore_backup`
+says when and why the backup was taken, and `purge` says how much of the ledger
+is booked before its date. Two records that would read the same get more detail
+(the currency, the time of day, the seconds), and when none is left both lines
+say so: "(another account reads like this)". The tool opens the ledger read-only and
+writes nothing to the ledger file, the backup index or a backup; SQLite's `-wal`
+and `-shm` files beside the ledger are used as any reader of it uses them.
+An older casa ignores the declaration and shows the cards it showed before.
+`docs/architecture/approval-card-lines.md` has the detail.
+
 `export_history` needs **casa v0.326.0 or later**: it publishes the export into
 casa's plugin file handoff folder (ha-casa-app#486), which an older casa does not
 create. There the tool answers that the export could not be written.

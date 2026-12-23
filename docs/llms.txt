@@ -6,6 +6,7 @@ repository. Code is the source of truth; these files are a map.
 ## Architecture
 
 - [architecture/annotations-and-rules.md](architecture/annotations-and-rules.md): Tags, the tag and note revisions, the append-only note journal, the deterministic rulebook, and the classifier split.
+- [architecture/approval-card-lines.md](architecture/approval-card-lines.md): What casa's approval card says a protected call acts on — the describe tool, what a line may say, and why it only reads.
 - [architecture/backups-and-restore.md](architecture/backups-and-restore.md): Backups, the event index beside the ledger, settlement, the minted restore point, and the in-place restore.
 - [architecture/backups-erasure.md](architecture/backups-erasure.md): What the two uninstall erasers remove beside the ledger, in what order, what is durable when, and what each failure may say.
 - [architecture/backups-settlement.md](architecture/backups-settlement.md): Settlement of the backup index — the terminal record each pending operation gets, and what settlement reports.
@@ -21,7 +22,7 @@ repository. Code is the source of truth; these files are a map.
 - [reference/enable-banking-credentials.md](reference/enable-banking-credentials.md): The break-glass path to a control-panel credential that does not expire.
 - [reference/sandbox-mode.md](reference/sandbox-mode.md): Choosing the disposable test world, and what changes when you are in it.
 - [reference/setup-flow.md](reference/setup-flow.md): How the plugin installs itself — the reconcile ladder, and the one human step.
-- [reference/tool-surface.md](reference/tool-surface.md): Every MCP tool, which seven are protected, and the three lists that must stay in step.
+- [reference/tool-surface.md](reference/tool-surface.md): Every MCP tool, which eight are protected, and the four lists that must stay in step.
 
 ## Doctrine
 

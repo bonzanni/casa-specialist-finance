@@ -174,7 +174,7 @@ class TestPluginManifest(unittest.TestCase):
             "casa.resultContract.tools must be exactly the live tools/list "
             "minus the setup tool: a served tool missing here is refused by "
             "casa before it runs, a declared tool nothing serves is a lie")
-        self.assertEqual(len(contract["tools"]), 36)
+        self.assertEqual(len(contract["tools"]), 37)
         for name, entry in contract["tools"].items():
             if name in ("link_bank", "daily_sync"):
                 continue
