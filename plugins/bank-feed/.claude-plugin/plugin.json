@@ -8,6 +8,7 @@
     "setupTool": "setup_bank_feed",
     "eraseTool": "delete_all_data",
     "eraseDataOnlyTool": "delete_data_keep_signins",
+    "describeTool": "describe_call",
     "dropOffs": ["signin_link"],
     "setupProvides": ["CASA_PLUGIN_BANKFEED_EB_PRIVATE_KEY",
                       "CASA_PLUGIN_BANKFEED_EB_APP_ID"],
@@ -38,6 +39,7 @@
         "delete_all_data": {"result": "safe"},
         "delete_data_keep_signins": {"result": "safe"},
         "delete_tag": {"result": "safe"},
+        "describe_call": {"result": "safe"},
         "export_history": {"result": "safe"},
         "forget_local_account": {"result": "safe"},
         "get_balances": {"result": "safe"},
@@ -106,7 +108,9 @@
 
       "mcp__plugin_bank-feed_bank-feed__backup",
       "mcp__plugin_bank-feed_bank-feed__list_backups",
-      "mcp__plugin_bank-feed_bank-feed__restore_backup"
+      "mcp__plugin_bank-feed_bank-feed__restore_backup",
+
+      "mcp__plugin_bank-feed_bank-feed__describe_call"
     ]
   }
 }

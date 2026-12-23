@@ -5,8 +5,8 @@
 bank_feed_server.py only dispatches; every behaviour lives in a focused module
 (money.py, jwtsign.py, httpx.py, eb_ais.py, eb_admin.py, store.py,
 provenance.py, ingest.py, callbacks.py, apply.py, flows.py, tools_read.py,
-tools_auth.py, tools_refresh.py, tools_destructive.py) that is testable
-without a running MCP session.
+tools_auth.py, tools_refresh.py, tools_destructive.py, tools_describe.py)
+that is testable without a running MCP session.
 """
 from __future__ import annotations
 import fcntl, importlib.util, json, os, sys, time
@@ -278,7 +278,7 @@ def main() -> None:
     # was not.
     for _mod in ("tools_read", "tools_auth", "tools_refresh",
                  "tools_destructive", "tools_annotate", "tools_aggregate",
-                 "tools_rules", "tools_backup"):
+                 "tools_rules", "tools_backup", "tools_describe"):
         if importlib.util.find_spec(_mod) is None:
             continue                                     # not shipped yet -- acceptable
         __import__(_mod)                                 # populates TOOLS; any failure here is fatal

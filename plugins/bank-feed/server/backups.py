@@ -873,6 +873,32 @@ def _presence(f: Path):
                                       else None)
 
 
+def peek(paths: Paths) -> "LedgerState | None":
+    """The index and the backups directory as they stand, for a caller that
+    only describes a backup. Read without the ledger's lock and without the
+    index lock, and nothing is settled, cut or written: a record still
+    `pending` is reported as pending, and `settle` remains the one place that
+    decides it. None when there is no index. The registrations are the
+    ledger's and are not read, so `registrations` and `broken` are empty.
+    Raises `BackupError` for an index that does not parse; a torn last line
+    is passed over, as `settle` would cut it."""
+    try:
+        fd = os.open(str(paths.index), os.O_RDONLY | os.O_NOFOLLOW)
+    except FileNotFoundError:
+        return None
+    except OSError as exc:
+        raise BackupError("the backup index could not be read: %s"
+                          % _oserr(exc)) from None
+    try:
+        raw = os.pread(fd, os.fstat(fd).st_size, 0)
+    except OSError as exc:
+        raise BackupError("the backup index could not be read: %s"
+                          % _oserr(exc)) from None
+    finally:
+        os.close(fd)
+    return _derive(_parse(raw), paths, {})
+
+
 def settle(conn, paths: Paths, *, hold: bool = True):
     """Recovery. PRECONDITION: the caller holds BEGIN IMMEDIATE on `conn`.
     -> (LedgerState, IndexHandle-or-None). With hold=True the index lock is
