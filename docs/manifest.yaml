@@ -173,6 +173,26 @@
     - tests/test_settle_log.py
   related: [architecture/backups-and-restore.md, architecture/backups-erasure.md]
 
+- doc: architecture/approval-card-lines.md
+  summary: What casa's approval card says a protected call acts on — the describe tool, what a line may say, and why it only reads.
+  when_changing: describe_call, what an approval card names, a protected tool's arguments, or the manifest's describeTool declaration
+  covers:
+    - plugins/bank-feed/server/tools_describe.py
+    - plugins/bank-feed/server/backups.py::peek
+    - plugins/bank-feed/.claude-plugin/plugin.json
+  tests:
+    - tests/test_tools_describe.py
+  related: [reference/tool-surface.md, reference/casa-compatibility.md, architecture/backups-and-restore.md, architecture/backups-erasure.md]
+  defines_invariants: [INV-CARD-001, INV-CARD-002, INV-CARD-003, INV-CARD-004, INV-CARD-005, INV-CARD-006, INV-CARD-007]
+  invariant_tests:
+    INV-CARD-001: [tests/test_tools_describe.py::test_the_ledger_is_opened_so_that_it_cannot_be_written, tests/test_tools_describe.py::test_the_index_is_opened_for_reading_only, tests/test_tools_describe.py::test_the_housekeeping_of_an_ordinary_open_is_left_undone, tests/test_tools_describe.py::test_with_no_ledger_nothing_is_created, tests/test_tools_describe.py::test_describing_a_backup_settles_nothing, tests/test_tools_describe.py::test_the_ledger_and_the_backup_index_keep_their_bytes]
+    INV-CARD-002: [tests/test_tools_describe.py::test_a_label_is_never_shown_alone, tests/test_tools_describe.py::test_a_label_on_the_accounts_line_stands_beside_its_masked_iban]
+    INV-CARD-003: [tests/test_tools_describe.py::test_an_identifier_stored_unmasked_is_never_shown]
+    INV-CARD-004: [tests/test_tools_describe.py::test_every_answer_is_within_casa_s_limits_as_answered, tests/test_tools_describe.py::test_a_value_over_the_limit_is_cut_whatever_built_it]
+    INV-CARD-005: [tests/test_tools_describe.py::test_every_protected_tool_of_the_manifest_is_decided]
+    INV-CARD-006: [tests/test_tools_describe.py::test_accounts_consents_and_the_accounts_listed_on_a_consent, tests/test_tools_describe.py::test_backups, tests/test_tools_describe.py::test_accounts_that_stop_at_different_detail_do_not_read_the_same, tests/test_tools_describe.py::test_four_long_names_that_shorten_to_one_text_all_say_so, tests/test_tools_describe.py::test_accounts_that_no_fact_tells_apart_say_so, tests/test_tools_describe.py::test_consents_given_at_the_same_moment_say_so, tests/test_tools_describe.py::test_two_backups_of_one_second_say_so, tests/test_tools_describe.py::test_what_is_compared_is_the_text_after_it_was_shortened]
+    INV-CARD-007: [tests/test_tools_describe.py::test_a_label_alone_never_tells_two_accounts_apart, tests/test_tools_describe.py::test_accounts_consents_and_the_accounts_listed_on_a_consent]
+
 - doc: architecture/credentials.md
   summary: Four credentials, two provider surfaces, one vault, and one mode authority.
   when_changing: keys, tokens, the vault seam, signing, or mode selection
@@ -191,7 +211,7 @@
   related: [reference/enable-banking-credentials.md, reference/sandbox-mode.md, reference/configuration.md]
 
 - doc: reference/tool-surface.md
-  summary: Every MCP tool, which seven are protected, and the three lists that must stay in step.
+  summary: Every MCP tool, which eight are protected, and the four lists that must stay in step.
   when_changing: adding, removing, renaming or protecting a tool, or changing the role allow-list
   covers:
     - plugins/bank-feed/.claude-plugin/plugin.json
@@ -207,7 +227,7 @@
     - tests/test_exchange_rate.py
     - tests/test_tools_destructive.py
     - tests/test_server_smoke.py
-  related: [architecture/overview.md, reference/configuration.md]
+  related: [architecture/overview.md, reference/configuration.md, architecture/approval-card-lines.md]
 
 - doc: reference/configuration.md
   summary: The one thing an installer chooses, every environment variable, and what is a secret.

@@ -79,6 +79,7 @@ outside the dispatcher, in a module that can be exercised without an MCP session
 | Tags, notes, search, the rule engine, and the classifier split | `annotations-and-rules.md` |
 | Keys, tokens, the vault, mode selection, and what is a secret | `credentials.md` |
 | The tool-by-tool surface, and which tools are protected | `../reference/tool-surface.md` |
+| What an approval card says a protected call acts on | `approval-card-lines.md` |
 | Environment variables and the installation contract | `../reference/configuration.md` |
 | Constants copied out of casa, and the version range they came from | `../reference/casa-compatibility.md` |
 | Installing: the reconcile ladder and the one human step | `../reference/setup-flow.md` |

@@ -2,7 +2,7 @@
 
 > Code is the source of truth. This file is a map; when it and the code disagree, the code wins.
 
-Thirty-five MCP tools, all served by `bank-feed`. `tx-classifier` adds none — it is a
+Thirty-eight MCP tools, all served by `bank-feed`. `tx-classifier` adds none — it is a
 skill and calls these.
 
 Regenerate the list this table describes with:
@@ -122,12 +122,28 @@ are broad, but it is dispatched unprompted by casa after the install consent set
 there is no approval round in which an operator could be asked, and a schema advertising
 arguments would only invite an agent to invent values for them.
 
+## For casa's approval cards
+
+| Tool | Does |
+|---|---|
+| `describe_call` | Says which record a protected call would act on: the account, the bank consent or the backup behind the id in its arguments, or how much of the ledger a purge's date covers. Reads only. |
+
+The agent has no use for it. The manifest names it as `casa.describeTool`, and casa
+v0.399.0 and later calls it itself, in a server process of its own, while it writes the
+approval card of a protected call; the lines it answers come first on the card. It is
+in all four lists above like any other tool, because casa calls it only after the
+server has listed it and the four are held equal: the role's allow-list is the same
+list, and casa grants a specialist every tool of a plugin it resolves in any case.
+[`architecture/approval-card-lines.md`](../architecture/approval-card-lines.md) has what
+it answers for each protected tool and why it only reads.
+
 ## Protected — casa demands an operator grant
 
 These eight are declared in `casa.protectedTools`. casa's fail-closed hook demands a grant
 **bound to the exact arguments** before the call reaches this process, and the summary
-the operator sees is the one in the plugin manifest. No tool takes a `confirm` argument:
-a model-supplied boolean is inference satisfying itself.
+the operator sees is the one in the plugin manifest. Under casa v0.399.0 and later the
+card also says what the call acts on, in `describe_call`'s words (above). No tool takes a
+`confirm` argument: a model-supplied boolean is inference satisfying itself.
 
 | Tool | Irreversible effect |
 |---|---|
@@ -270,4 +286,5 @@ four columns, last.
 **Related**
 - [`architecture/overview.md`](../architecture/overview.md)
 - [`reference/configuration.md`](../reference/configuration.md)
+- [`architecture/approval-card-lines.md`](../architecture/approval-card-lines.md)
 <!-- END SOURCEMAP -->

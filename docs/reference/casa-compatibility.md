@@ -91,6 +91,16 @@ the duration of the call, and the deposit carries it as `tool_use_id`, so casa c
 tell two open calls apart. A call with no id deposits exactly as before, and a casa
 that does not read the member ignores it, so the install floor stays v0.360.0.
 
+From 0.33.0 the plugin manifest declares `casa.describeTool`: the tool casa asks,
+while it writes the approval card of a protected call, which account, bank consent or
+backup the call acts on
+([`architecture/approval-card-lines.md`](../architecture/approval-card-lines.md)). casa
+v0.399.0 is the first casa that reads the declaration. An older casa has no rule for the
+key and its cards are the ones it showed before, so the install floor stays v0.390.0.
+The limits casa puts on an answer (three lines, a label of 32 characters, a value of
+120) are restated in `tools_describe`; they are not rows of the table below, which CI
+compares with the floor casa, and that casa has no card lookup.
+
 From 0.27.0 the role grants casa's three
 memory reads, `mcp__casa-framework__search_memory`,
 `mcp__casa-framework__browse_memory_day` and `mcp__casa-framework__open_memory`, in

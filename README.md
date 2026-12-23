@@ -16,7 +16,7 @@ One casa **specialist component** — a role, a persona, and two bundled plugins
 
 - **`bank-feed`** — an MCP server (Python 3.11 standard library only) that owns the
   bank connection, the SQLite ledger, the annotation store, the auto-tagging rulebook,
-  and 37 tools.
+  and 38 tools.
 - **`tx-classifier`** — a skill that decides how transactions should be classified and
   works the queue the rules cannot settle. No server, no storage of its own.
 
@@ -26,7 +26,7 @@ Everything is installed and versioned as one bundle with pinned content digests.
 
 | | |
 |---|---|
-| **casa** | v0.390.0 or later. From 0.32.0 the daily bank sync is a schedule addressed to finance, which casa v0.390.0 introduced, and Alex works through a long classification queue in the background from his own chat, as he does any long piece of work, and tells you the outcome when it is done. Upgrade casa first, then finance. The specialist talks to you from a Telegram chat of its own, with its own name, description and picture (casa v0.360.0). The role also grants casa's memory tools (`search_memory`, `browse_memory_day`, `open_memory`), held from v0.347.0. Nothing else declares the version, and no casa source ships here — `docs/reference/casa-compatibility.md` gives the floor and why. |
+| **casa** | v0.390.0 or later. From 0.32.0 the daily bank sync is a schedule addressed to finance, which casa v0.390.0 introduced, and Alex works through a long classification queue in the background from his own chat, as he does any long piece of work, and tells you the outcome when it is done. Upgrade casa first, then finance. The specialist talks to you from a Telegram chat of its own, with its own name, description and picture (casa v0.360.0). The role also grants casa's memory tools (`search_memory`, `browse_memory_day`, `open_memory`), held from v0.347.0. From 0.33.0 an approval card for a protected call also says which account, bank or backup the call acts on ("Account: Savings, Rabobank, NL01 … 6789"); that line needs casa v0.399.0, and under an older casa the cards are as they were. Nothing else declares the version, and no casa source ships here — `docs/reference/casa-compatibility.md` gives the floor and why. |
 | **The quarterly accounting plugin** | Only if you use it beside finance: 0.15.0 or later. From that version its check runs in Alex's own chat, which is how this release's rules hand accounting work over. |
 | **Python** | 3.11. The plugin runtime uses no third-party packages at all. |
 | **An Enable Banking account** | The setup tool registers the *application* for you. Signing in to the provider's control panel to authorize that is the step it cannot do. |
