@@ -1,7 +1,7 @@
 {
   "api_version": "casa.specialist-component/v1",
   "component_id": "casa/finance",
-  "version": "0.32.2",
+  "version": "0.33.0",
   "default_persona": {
     "ref": "casa/alex@0.1.0",
     "checksum": "sha256:eb45afa8f5d3937ba697abe192a3923d0d5ff8195e499533cc6e89665f80a504"
@@ -15,7 +15,7 @@
     {
       "kind": "plugin/implementation",
       "identifier": "bank-feed",
-      "digest": "sha256:b2081de97c63656e5445e5dad59d136a7770e0364e3e0daf8817e93a7dc2673c",
+      "digest": "sha256:be0b2440fc315b1ba1d9decc0313e2071b76bb4bae2c9d3e70ec83711aa96105",
       "source": {
         "type": "bundled",
         "path": "plugins/bank-feed"
@@ -31,5 +31,5 @@
       }
     }
   ],
-  "checksum": "sha256:3dd0edea0c3a2bcab8e11807f76e7bc029b676a75e55778bb1818739eef956ba"
+  "checksum": "sha256:ac26978d163a33e00c6bf44672df5127eac168ae8be1e5a99c56f9e6836d87b6"
 }
